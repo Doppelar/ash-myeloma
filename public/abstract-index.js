@@ -4,6 +4,11 @@
   fl:"濾胞性リンパ腫（FL）",
   dlbcl:"びまん性大細胞型B細胞リンパ腫（DLBCL）",
 };
+const japaneseNotes={
+  685616:"#0656｜再発・難治性骨髄腫の第1相試験検体を用い、etentamigのCD3結合と炎症性サイトカイン、抗腫瘍活性の関係を調べた機序解析。",
+  690723:"#0647｜米国6施設の後ろ向き研究。タービーを開始した227人のうち60人（26.4%）が投与強度を下げた。最も多い理由は毒性。無作為化による比較は行っていない。",
+  691735:"#2400｜BCMA標的CAR-Tを受けた4,630人・55コホートを統合し、ICANS以外の遅発性神経毒性を調査。製品別の推定値は別々のコホートから得られた。",
+};
 const formats={oral:"口頭",poster:"ポスター",other:"その他"};
 const topics=[
   [/CAR[- ]?T|ciltacabtagene|idecabtagene|\b(?:axi|liso|tisa|ide|cilta)-cel\b/i,"CAR-T細胞療法"],
@@ -41,8 +46,9 @@ function topicFor(title){
 function render(){
   const tokens=$("q").value.normalize("NFKC").toLowerCase().trim().split(/\s+/);
   const matches=records.filter(row=>{
-    const searchable=(row.title+" "+row.pid+" "+topicFor(row.title)).normalize("NFKC").toLowerCase();
-    return ($("match").value==="all"||row.titleMatch)&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
+    const searchable=(row.title+" "+row.pid+" "+topicFor(row.title)+" "+(japaneseNotes[row.pid]||"")).normalize("NFKC").toLowerCase();
+    const scope=$("match").value;
+    return (scope==="all"||(scope==="new"?row.added===true:row.titleMatch))&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
   page=Math.min(page,pages);
@@ -54,8 +60,9 @@ function render(){
     const link=make("a",row.title);
     link.href="https://onlineprogram.hematology.org/paper-details.aspx?pid="+row.pid;
     title.append(link);
-    const meta=[formats[row.format],row.day?"12月"+row.day+"日（現地）":null,row.titleMatch?"演題名で一致":"公式検索で一致"].filter(Boolean).join(" · ");
+    const meta=[formats[row.format],row.day?"12月"+row.day+"日（現地）":null,row.titleMatch?"演題名で一致":"公式検索で一致",row.added?"今回追加":null].filter(Boolean).join(" · ");
     card.append(make("div",topicFor(row.title),"topic"),title,make("div",meta,"meta"));
+    if(japaneseNotes[row.pid])card.append(make("p",japaneseNotes[row.pid]));
     $("records").append(card);
   }
   if(!matches.length)$("records").append(make("p","条件に一致する演題はありません。"));
@@ -74,7 +81,7 @@ try{
   if(!response.ok)throw Error("Missing catalog");
   const catalog=await response.json();
   records=catalog.records;
-  $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
+  $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
   render();
 }catch{
   $("count").textContent="索引を読み込めませんでした。";

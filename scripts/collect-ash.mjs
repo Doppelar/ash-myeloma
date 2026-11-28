@@ -3,10 +3,10 @@ import {writeFile, mkdir, readFile} from "node:fs/promises";
 const origin="https://onlineprogram.hematology.org";
 const formUrl=origin+"/default.aspx?st=keyword";
 const searches={
-  mm:["multiple myeloma","plasma cell myeloma","smoldering myeloma","plasma cell leukemia","plasma cell dyscrasias"],
-  aml:["acute myeloid leukemia","AML","acute promyelocytic leukemia","acute myelogenous leukemia"],
-  fl:["follicular lymphoma"],
-  dlbcl:["diffuse large B cell lymphoma","DLBCL","primary mediastinal large B cell lymphoma"],
+  mm:["multiple myeloma","plasma cell myeloma","smoldering myeloma","plasma cell leukemia","plasma cell dyscrasias","plasmacytoma","cilta-cel","ide-cel","teclistamab","talquetamab"],
+  aml:["acute myeloid leukemia","AML","acute promyelocytic leukemia","acute myelogenous leukemia","acute myeloblastic leukemia","myeloid sarcoma","CPX-351"],
+  fl:["follicular lymphoma","follicular large B-cell lymphoma","pediatric type follicular lymphoma","mosunetuzumab"],
+  dlbcl:["diffuse large B cell lymphoma","DLBCL","primary mediastinal large B cell lymphoma","large B-cell lymphoma","LBCL","high-grade B-cell lymphoma","double hit lymphoma"],
 };
 const terms={
   mm:/\b(?:myeloma|plasma cell leukemia|plasma cell dyscrasias?)\b/i,
@@ -16,7 +16,7 @@ const terms={
 };
 const requested=process.argv.slice(2);
 const checkpoint=process.env.ASH_COLLECT_CHECKPOINT;
-const asOf="2026-11-27";
+const asOf=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Tokyo"}).format(new Date());
 const decoder=html=>html.replace(/<[^>]+>/g," ").replace(/&(#x[0-9a-f]+|#\d+|amp|nbsp|lt|gt|quot|apos|ndash|mdash|rsquo);/gi,(all,entity)=>{
   if(entity[0]==="#")return String.fromCodePoint(entity[1].toLowerCase()==="x"?parseInt(entity.slice(2),16):Number(entity.slice(1)));
   return {amp:"&",nbsp:" ",lt:"<",gt:">",quot:'"',apos:"'",ndash:"–",mdash:"—",rsquo:"’"}[entity.toLowerCase()]||all;

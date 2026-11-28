@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 
@@ -48,6 +48,9 @@ test("keyword filters and pagination stay on the requested disease page", async 
     get("next").click();
     assert.match(get("page").textContent,/^2 /);
   }
+  get("match").value="new";
+  get("match").change();
+  assert.match(get("count").textContent,new RegExp("^"+data.records.filter(row=>row.added).length+" /"));
   get("match").value="title";
   get("match").change();
   assert.match(get("count").textContent,new RegExp("^"+data.records.filter(row=>row.titleMatch).length+" /"));
