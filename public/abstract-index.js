@@ -4,11 +4,6 @@
   fl:"濾胞性リンパ腫（FL）",
   dlbcl:"びまん性大細胞型B細胞リンパ腫（DLBCL）",
 };
-const japaneseNotes={
-  685616:"#0656｜再発・難治性骨髄腫の第1相試験検体を用い、etentamigのCD3結合と炎症性サイトカイン、抗腫瘍活性の関係を調べた機序解析。",
-  690723:"#0647｜米国6施設の後ろ向き研究。タービーを開始した227人のうち60人（26.4%）が投与強度を下げた。最も多い理由は毒性。無作為化による比較は行っていない。",
-  691735:"#2400｜BCMA標的CAR-Tを受けた4,630人・55コホートを統合し、ICANS以外の遅発性神経毒性を調査。製品別の推定値は別々のコホートから得られた。",
-};
 const formats={oral:"口頭",poster:"ポスター",other:"その他"};
 const topics=[
   [/CAR[- ]?T|ciltacabtagene|idecabtagene|\b(?:axi|liso|tisa|ide|cilta)-cel\b/i,"CAR-T細胞療法"],
@@ -20,6 +15,33 @@ const topics=[
   [/survival|prognos|outcome|mortality/i,"生存・予後"],
   [/genom|sequencing|mutation|transcriptom|molecular/i,"ゲノム・分子解析"],
 ];
+const myelomaTopics=[
+  [/amyloido|\bMGUS\b|smoldering|smouldering|plasma cell leukemia|plasmacytoma/i,"前駆病変・関連疾患"],
+  [/screening|diagnos|imaging|\bPET\b|\bMRI\b|biomarker|mass spectrometr/i,"診断・バイオマーカー"],
+  [/daratumumab|isatuximab|\bCD38\b|bortezomib|carfilzomib|ixazomib|lenalidomide|pomalidomide|belantamab|selinexor|venetoclax|iberdomide|mezigdomide|induction|maintenance|first.line|frontline|newly diagnosed|relapsed|refractory|therapy|therapies|therapeutic|regimen|treatment/i,"薬物療法・治療戦略"],
+  [/quality of life|patient.reported|disparit|access to|healthcare|health care|cost|economic|caregiver/i,"生活の質・医療アクセス"],
+  [/incidence|prevalence|epidemiolog|risk factor/i,"疫学・発症リスク"],
+];
+const bispecificTopic="二重特異性抗体";
+const additionalMyelomaBispecifics=/etentamig|velinotamig|alnuctamab|cevostamab|NI-4101|QLS32015/i;
+const bispecificTargets=[
+  [/\bBCMA\b|teclistamab|elranatamab|linvoseltamab|etentamig|velinotamig|alnuctamab/i,"BCMA標的"],
+  [/\bGPRC5D\b|talquetamab|QLS32015/i,"GPRC5D標的"],
+  [/\bFcRH5\b|cevostamab|NI-4101/i,"FcRH5標的"],
+];
+const drugTherapyTopic="薬物療法・治療戦略";
+const drugTherapyGroups=[
+  [/daratumumab|isatuximab|sanritatug|(?:anti[-‑– ]?)CD38/i,"抗CD38抗体"],
+  [/bortezomib|carfilzomib|ixazomib|proteasome inhibit/i,"プロテアソーム阻害薬"],
+  [/lenalidomide|pomalidomide|iberdomide|mezigdomide|cemsidomide|\bIMiDs?\b|\bCELMoDs?\b/i,"免疫調節薬・CELMoD"],
+  [/belantamab|pamlectabart|HDP-101|antibody[- ]drug conjugate|\bADCs?\b/i,"抗体薬物複合体"],
+  [/newly diagnosed|treatment[- ]na[iï]ve|first[- ]line|front[- ]?line|induction|maintenance|consolidation/i,"初発・導入・維持"],
+  [/relaps|refractor|salvage|later[- ]line/i,"再発・難治"],
+];
+const subgroupRules={
+  [bispecificTopic]:{label:"標的で絞り込み",all:"すべての標的",rules:bispecificTargets,other:"その他・標的記載なし"},
+  [drugTherapyTopic]:{label:"サブグループで絞り込み",all:"すべてのサブグループ",rules:drugTherapyGroups,other:"その他の薬物療法・治療戦略"},
+};
 const requested=new URLSearchParams(location.search).get("disease");
 const disease=Object.hasOwn(diseases,requested)?requested:"mm";
 const $=id=>document.getElementById(id);
@@ -30,6 +52,23 @@ const make=(tag,value,cls)=>{
   return item;
 };
 let records=[];
+let selectedTopic="";
+const subgroupFilter=make("select");
+const subgroupLabel=make("label");
+const subgroupLabelText=make("span");
+subgroupLabel.append(subgroupLabelText,subgroupFilter);
+subgroupLabel.hidden=true;
+const topicButtons=new Map();
+let japaneseAbstracts={};
+const japaneseOnly=make("input");
+japaneseOnly.type="checkbox";
+if(disease==="mm"){
+  const label=make("label");
+  label.append(japaneseOnly," 抄録の全文訳あり");
+  document.querySelector(".filters").append(label);
+  document.querySelector(".hint").textContent="翻訳済みの演題は、日本語の演題名、要約、公式抄録の日本語訳を表示します。翻訳準備中の演題は公式サイトで確認できます。";
+}
+japaneseOnly.addEventListener("change",()=>{page=1;render();});
 let page=1;
 const pageSize=30;
 $("heading").textContent=diseases[disease]+" 演題索引";
@@ -41,28 +80,98 @@ for(const [key,label] of Object.entries(diseases)){
   $("tabs").append(link);
 }
 function topicFor(title){
-  return topics.find(([pattern])=>pattern.test(title))?.[1]??"研究・臨床報告";
+  const categories=disease==="mm"
+    ?[...topics.slice(0,2),[additionalMyelomaBispecifics,bispecificTopic],...topics.slice(2),...myelomaTopics]
+    :topics;
+  return categories.find(([pattern])=>pattern.test(title))?.[1]??(disease==="mm"?"その他の研究":"研究・臨床報告");
+}
+function showSubgroups(counts){
+  const config=Object.hasOwn(subgroupRules,selectedTopic)?subgroupRules[selectedTopic]:null;
+  subgroupLabel.hidden=!config;
+  subgroupFilter.replaceChildren();
+  if(!config)return;
+  subgroupLabelText.textContent=config.label+" ";
+  subgroupFilter.append(new Option(config.all,""));
+  for(const group of [...config.rules.map(([,label])=>label),config.other]){
+    const count=counts.get(group);
+    if(count)subgroupFilter.append(new Option(group+"（"+count+"件）",group));
+  }
+}
+function showTopics(){
+  const subgroupCounts=new Map();
+  for(const row of records){
+    if(!row.subgroups.length)continue;
+    if(!subgroupCounts.has(row.topic))subgroupCounts.set(row.topic,new Map());
+    const counts=subgroupCounts.get(row.topic);
+    for(const group of row.subgroups)counts.set(group,(counts.get(group)??0)+1);
+  }
+  $("topic-panel").append(subgroupLabel);
+  subgroupFilter.addEventListener("change",()=>{page=1;render();});
+  const counts=new Map();
+  for(const row of records)counts.set(row.topic,(counts.get(row.topic)??0)+1);
+  const options=[["",records.length],...[...counts].sort((a,b)=>b[1]-a[1])];
+  for(const [topic,count] of options){
+    const button=make("button",(topic||"すべて")+"（"+count+"件）");
+    button.type="button";
+    button.setAttribute("aria-pressed",String(!topic));
+    button.addEventListener("click",()=>{
+      topicButtons.get(selectedTopic).setAttribute("aria-pressed","false");
+      selectedTopic=topic;
+      showSubgroups(subgroupCounts.get(topic)??new Map());
+      button.setAttribute("aria-pressed","true");
+      page=1;
+      render();
+    });
+    topicButtons.set(topic,button);
+    $("topics").append(button);
+  }
+  $("topic-panel").hidden=false;
 }
 function render(){
   const tokens=$("q").value.normalize("NFKC").toLowerCase().trim().split(/\s+/);
   const matches=records.filter(row=>{
-    const searchable=(row.title+" "+row.pid+" "+topicFor(row.title)+" "+(japaneseNotes[row.pid]||"")).normalize("NFKC").toLowerCase();
+    if(selectedTopic&&row.topic!==selectedTopic)return false;
+    if(subgroupFilter.value&&!row.subgroups.includes(subgroupFilter.value))return false;
+    const japanese=japaneseAbstracts[row.pid];
+    if(japaneseOnly.checked&&!japanese?.abstract?.length)return false;
+    const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
     const scope=$("match").value;
     return (scope==="all"||(scope==="new"?row.added===true:row.titleMatch))&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
   page=Math.min(page,pages);
-  $("count").textContent=matches.length+" / "+records.length+" 演題";
+  $("count").textContent=selectedTopic?[selectedTopic,subgroupFilter.value].filter(Boolean).join(" · ")+" · "+matches.length+"件":matches.length+" / "+records.length+" 演題";
   $("records").replaceChildren();
   for(const row of matches.slice((page-1)*pageSize,page*pageSize)){
     const card=make("article",null,"record");
-    const title=make("h2");title.lang="en";
-    const link=make("a",row.title);
+    const japanese=japaneseAbstracts[row.pid];
+    const title=make("h2");
+    title.lang=japanese?"ja":"en";
+    const link=make("a",japanese?.title??row.title);
     link.href="https://onlineprogram.hematology.org/paper-details.aspx?pid="+row.pid;
     title.append(link);
     const meta=[formats[row.format],row.day?"12月"+row.day+"日（現地）":null,row.titleMatch?"演題名で一致":"公式検索で一致",row.added?"今回追加":null].filter(Boolean).join(" · ");
-    card.append(make("div",topicFor(row.title),"topic"),title,make("div",meta,"meta"));
-    if(japaneseNotes[row.pid])card.append(make("p",japaneseNotes[row.pid]));
+    card.append(make("div",[row.topic,...row.subgroups].join(" · "),"topic"),title,make("div",meta,"meta"));
+    if(japanese){
+      const source=make("a","ASH公式抄録");
+      source.href=link.href;
+      card.append(make("p",japanese.summary),source);
+      if(japanese.abstract?.length){
+        const full=make("details");
+        full.append(make("summary","抄録の日本語全文"),...japanese.abstract.map(paragraph=>make("p",paragraph)));
+        card.append(full);
+      }
+      const detail=make("details");
+      detail.append(make("summary","研究の詳細"));
+      if(japanese.details){
+        const fields=make("dl");
+        for(const [key,label] of Object.entries({participants:"対象",design:"方法",results:"結果",limitations:"限界"})){
+          if(japanese.details[key])fields.append(make("dt",label),make("dd",japanese.details[key]));
+        }
+        detail.append(fields);
+      }
+      if(japanese.details)card.append(detail);
+    }
     $("records").append(card);
   }
   if(!matches.length)$("records").append(make("p","条件に一致する演題はありません。"));
@@ -80,7 +189,20 @@ try{
   const response=await fetch("/indexes/"+disease+"-2026.json");
   if(!response.ok)throw Error("Missing catalog");
   const catalog=await response.json();
-  records=catalog.records;
+  if(disease==="mm"){
+    try{
+      const summaries=await fetch("/indexes/mm-2026-ja.json");
+      if(summaries.ok)japaneseAbstracts=await summaries.json();
+    }catch{}
+  }
+  records=catalog.records.map(row=>{
+    const topic=topicFor(row.title);
+    const config=disease==="mm"&&Object.hasOwn(subgroupRules,topic)?subgroupRules[topic]:null;
+    const subgroups=config?config.rules.filter(([pattern])=>pattern.test(row.title)).map(([,label])=>label):[];
+    if(config&&!subgroups.length)subgroups.push(config.other);
+    return {...row,topic,subgroups};
+  });
+  if(disease==="mm")showTopics();
   $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
   render();
 }catch{
