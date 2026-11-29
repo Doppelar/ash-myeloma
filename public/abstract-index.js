@@ -136,7 +136,8 @@ function render(){
     if(japaneseOnly.checked&&!japanese?.abstract?.length)return false;
     const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
     const scope=$("match").value;
-    return (scope==="all"||(scope==="new"?row.added===true:row.titleMatch))&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
+    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="title"&&row.titleMatch);
+    return scopeMatches&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
   page=Math.min(page,pages);
