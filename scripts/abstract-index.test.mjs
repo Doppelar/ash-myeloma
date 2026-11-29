@@ -36,8 +36,12 @@ test("keyword filters and pagination stay on the requested disease page", async 
   await runInNewContext("(async()=>{"+script+"})()",{
     URLSearchParams,
     location:{search:"?disease=fl"},
-    document:{getElementById:get,createElement:element},
+    document:{getElementById:get,createElement:element,querySelector:get},
     fetch:async url=>{
+      if(url==="/indexes/fl-2026-ja.json"){
+        const summaries=JSON.parse(readFileSync(new URL("../public/indexes/fl-2026-ja.json",import.meta.url),"utf8"));
+        return {ok:true,json:async()=>summaries};
+      }
       assert.equal(url,"/indexes/fl-2026.json");
       return {ok:true,json:async()=>data};
     },
@@ -58,3 +62,17 @@ test("keyword filters and pagination stay on the requested disease page", async 
   get("q").input();
   assert.match(get("count").textContent,/^1 /);
 });
+
+for(const disease of ["aml","fl","dlbcl"]){
+  test(disease+" Japanese notes point to indexed abstracts",()=>{
+    const index=JSON.parse(readFileSync(new URL("../public/indexes/"+disease+"-2026.json",import.meta.url),"utf8"));
+    const notes=JSON.parse(readFileSync(new URL("../public/indexes/"+disease+"-2026-ja.json",import.meta.url),"utf8"));
+    const ids=new Set(index.records.map(row=>row.pid));
+    assert.ok(Object.keys(notes).length);
+    for(const [id,note] of Object.entries(notes)){
+      assert.ok(ids.has(Number(id)));
+      assert.ok(note.title.trim());
+      assert.ok(note.summary.trim());
+    }
+  });
+}

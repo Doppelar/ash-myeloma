@@ -189,11 +189,12 @@ try{
   const response=await fetch("/indexes/"+disease+"-2026.json");
   if(!response.ok)throw Error("Missing catalog");
   const catalog=await response.json();
-  if(disease==="mm"){
-    try{
-      const summaries=await fetch("/indexes/mm-2026-ja.json");
-      if(summaries.ok)japaneseAbstracts=await summaries.json();
-    }catch{}
+  try{
+    const summaries=await fetch("/indexes/"+disease+"-2026-ja.json");
+    if(summaries.ok)japaneseAbstracts=await summaries.json();
+  }catch{}
+  if(disease!=="mm"&&Object.keys(japaneseAbstracts).length){
+    document.querySelector(".hint").textContent="日本語要約を追加した演題は日本語で表示します。各演題からASH公式抄録を開けます。";
   }
   records=catalog.records.map(row=>{
     const topic=topicFor(row.title);
