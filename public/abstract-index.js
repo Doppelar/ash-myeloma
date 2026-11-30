@@ -60,11 +60,12 @@ subgroupLabel.append(subgroupLabelText,subgroupFilter);
 subgroupLabel.hidden=true;
 const topicButtons=new Map();
 let japaneseAbstracts={};
+const hasDetailedJapanese=entry=>Boolean(entry?.abstract?.length||entry?.structuredSummary||entry?.details?.results);
 const japaneseOnly=make("input");
 japaneseOnly.type="checkbox";
 if(disease==="mm"){
   const label=make("label");
-  label.append(japaneseOnly," 抄録の全文訳あり");
+  label.append(japaneseOnly," 詳しい日本語あり");
   document.querySelector(".filters").append(label);
   document.querySelector(".hint").textContent="翻訳済みの演題は、日本語の演題名、要約、公式抄録の日本語訳を表示します。翻訳準備中の演題は公式サイトで確認できます。";
 }
@@ -133,10 +134,10 @@ function render(){
     if(selectedTopic&&row.topic!==selectedTopic)return false;
     if(subgroupFilter.value&&!row.subgroups.includes(subgroupFilter.value))return false;
     const japanese=japaneseAbstracts[row.pid];
-    if(japaneseOnly.checked&&!japanese?.abstract?.length)return false;
+    if(japaneseOnly.checked&&!hasDetailedJapanese(japanese))return false;
     const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
     const scope=$("match").value;
-    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="title"&&row.titleMatch);
+    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="full"&&Boolean(japanese?.abstract?.length))||(scope==="title"&&row.titleMatch);
     return scopeMatches&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
@@ -214,7 +215,14 @@ try{
     if(config&&!subgroups.length)subgroups.push(config.other);
     return {...row,topic,subgroups};
   });
-  if(disease==="mm")showTopics();
+  if(disease==="mm"){
+    showTopics();
+    const detailsCount=records.filter(row=>hasDetailedJapanese(japaneseAbstracts[row.pid])).length;
+    const fullCount=records.filter(row=>japaneseAbstracts[row.pid]?.abstract?.length).length;
+    const summaryCount=records.filter(row=>japaneseAbstracts[row.pid]?.summary).length;
+    document.querySelector(".hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。詳しい日本語には、抄録に沿った要約や、結果を含む研究の詳細も含みます。";
+    const full=make("option","抄録の全文訳あり");full.value="full";$("match").append(full);
+  }
   $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
   render();
 }catch{
