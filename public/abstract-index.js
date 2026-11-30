@@ -162,6 +162,16 @@ function render(){
         full.append(make("summary","抄録の日本語全文"),...japanese.abstract.map(paragraph=>make("p",paragraph)));
         card.append(full);
       }
+      if(japanese.structuredSummary){
+        const structured=make("details");
+        structured.append(make("summary","抄録の日本語要約（背景・方法・結果・結論）"));
+        const fields=make("dl");
+        for(const [key,label] of Object.entries({background:"背景",design:"方法",results:"結果",conclusion:"結論と留意点"})){
+          if(japanese.structuredSummary[key])fields.append(make("dt",label),make("dd",japanese.structuredSummary[key]));
+        }
+        structured.append(fields);
+        card.append(structured);
+      }
       const detail=make("details");
       detail.append(make("summary","研究の詳細"));
       if(japanese.details){
