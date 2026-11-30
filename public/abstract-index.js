@@ -60,7 +60,7 @@ subgroupLabel.append(subgroupLabelText,subgroupFilter);
 subgroupLabel.hidden=true;
 const topicButtons=new Map();
 let japaneseAbstracts={};
-const hasDetailedJapanese=entry=>Boolean(entry?.abstract?.length||entry?.structuredSummary||entry?.details?.results);
+const hasDetailedJapanese=entry=>Boolean(entry?.abstract?.length||entry?.structuredSummary||entry?.details?.results||entry?.reviewedAbstract);
 const japaneseOnly=make("input");
 japaneseOnly.type="checkbox";
 if(disease==="mm"){
@@ -157,7 +157,12 @@ function render(){
     if(japanese){
       const source=make("a","ASH公式抄録");
       source.href=link.href;
-      card.append(make("p",japanese.summary),source);
+      card.append(make("p",japanese.summary));
+      if(japanese.programOnly){
+        source.textContent="ASH公式プログラム";
+        card.append(make("p","公式プログラムの演題名に基づく案内。抄録本文の掲載は確認できませんでした。","meta"));
+      }
+      card.append(source);
       if(japanese.abstract?.length){
         const full=make("details");
         full.append(make("summary","抄録の日本語全文"),...japanese.abstract.map(paragraph=>make("p",paragraph)));
@@ -220,7 +225,7 @@ try{
     const detailsCount=records.filter(row=>hasDetailedJapanese(japaneseAbstracts[row.pid])).length;
     const fullCount=records.filter(row=>japaneseAbstracts[row.pid]?.abstract?.length).length;
     const summaryCount=records.filter(row=>japaneseAbstracts[row.pid]?.summary).length;
-    document.querySelector(".hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。詳しい日本語には、抄録に沿った要約や、結果を含む研究の詳細も含みます。";
+    document.querySelector(".hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。詳しい日本語には抄録を確認した要約や研究の詳細が含まれます。口頭・その他は全件に日本語の内容があります。";
     const full=make("option","抄録の全文訳あり");full.value="full";$("match").append(full);
   }
   $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
