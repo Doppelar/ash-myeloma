@@ -38,7 +38,18 @@ const drugTherapyGroups=[
   [/newly diagnosed|treatment[- ]na[iï]ve|first[- ]line|front[- ]?line|induction|maintenance|consolidation/i,"初発・導入・維持"],
   [/relaps|refractor|salvage|later[- ]line/i,"再発・難治"],
 ];
+const realWorldTopic="実臨床・登録データ";
+const realWorldGroups=[
+  [/newly diagnosed|\bNDMM\b|front[- ]?line|first[- ]line|induction|treatment[- ]na[iï]ve/i,"初発・初回治療"],
+  [/relaps|refractor|\bRRMM\b|[2-9](?:nd|rd|th)?[- ]line|later[- ]line|first relapse/i,"再発・難治・後治療"],
+  [/maintenance|discontinuation|sequenc|switch|treatment pattern|delivery|treatment receipt|dosing/i,"治療選択・継続"],
+  [/infection|thromb|bleed|renal|kidney|neuropathy|toxicity|frailty|transfusion|palliative|cardio|quality of life|bone.modifying/i,"安全性・支持療法"],
+  [/survival|progression|mortality|prognos|risk|cure|screening|missingness|diagnostic yield|biomarker/i,"予後・リスク分類"],
+  [/access|insurance|race|rural|disparit|represent|healthcare|health care|economic|clinical trial|patient trust/i,"医療アクセス・研究参加"],
+  [/amyloido|\bMGUS\b|smoldering|smouldering|plasmacytoma/i,"前駆病変・関連疾患"],
+];
 const subgroupRules={
+  [realWorldTopic]:{label:"サブカテゴリーで絞り込み",all:"実臨床・登録データの全演題",rules:realWorldGroups,other:"その他の実臨床・登録研究"},
   [bispecificTopic]:{label:"標的で絞り込み",all:"すべての標的",rules:bispecificTargets,other:"その他・標的記載なし"},
   [drugTherapyTopic]:{label:"サブグループで絞り込み",all:"すべてのサブグループ",rules:drugTherapyGroups,other:"その他の薬物療法・治療戦略"},
 };
