@@ -7,6 +7,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf5f3;color:#16343d;font:16px/1.6 system-ui,sans-serif}header{background:#103a43;color:white}header .wrap{padding-block:25px}main,.wrap{max-width:1000px;margin:auto;padding:18px}h1,h2,p{margin:0 0 8px}h1{font-size:clamp(1.55rem,5vw,2.5rem)}a{color:#096458}header a{color:#b9f0e4}.kicker{font-weight:700;color:#adf0df}.tabs,.filters,.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tabs{margin-top:13px}.tabs a,.filters input,.filters select,.pager button{border:1px solid #8db4af;border-radius:8px;padding:6px 10px;font:inherit}.tabs a{text-decoration:none}.tabs a[aria-current=page]{background:#e2f7ee;color:#103a43}.panel,article{background:white;border:1px solid #c4d9d5;border-radius:12px;padding:14px;margin-bottom:10px}.filters input[type=search]{width:min(100%,350px)}.filters input,.filters select{background:white}.record{display:grid;gap:4px}.record h2{font-size:1.05rem;margin:0;overflow-wrap:anywhere}.record .meta,.hint{color:#42636b;font-size:.9rem}.topic{font-weight:700;color:#075e54}.pager{justify-content:flex-end}.pager button{background:white;cursor:pointer}.pager button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #e0a42d;outline-offset:2px}
 .category-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}.category-list button{font:inherit;text-align:left;color:#16343d;background:#f2f8f6;border:1px solid #8db4af;border-radius:8px;padding:7px 10px;cursor:pointer}.category-list button[aria-pressed=true]{background:#096458;color:white;border-color:#096458}
+.facets:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0}.facet{display:grid;gap:4px;min-width:0}.facet select{width:100%;border:1px solid #8db4af;border-radius:8px;padding:6px 10px;background:white;font:inherit}#topic-panel>label:not([hidden]){display:block;margin-top:10px}
 </style>
 </head>
 <body>
@@ -28,7 +29,8 @@
 <label for="match">収載範囲</label><select id="match"><option value="all">公式検索の全演題</option><option value="new">今回追加した演題</option><option value="japanese">日本語要約あり</option><option value="title">疾患名が演題名にあるもの</option></select>
 <label for="format">発表形式</label><select id="format"><option value="all">すべて</option><option value="oral">口頭</option><option value="poster">ポスター</option><option value="other">その他</option></select>
 </div>
-<p class="hint">演題名は公式サイトの英語表記です。日本語の研究テーマは演題名の語句をもとに表示します。</p>
+<div class="facets" id="facets" hidden></div>
+<p class="hint" id="translation-hint">日本語要約のある演題は、日本語の演題名と要約を表示します。</p>
 </section>
 <h2 id="count" aria-live="polite">読み込み中</h2>
 <section id="records" aria-label="演題一覧"></section>
