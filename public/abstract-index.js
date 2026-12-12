@@ -110,7 +110,8 @@ const subgroupRules={
   [bispecificTopic]:{label:"標的で絞り込み",all:"すべての標的",rules:bispecificTargets,other:"その他・標的記載なし"},
   [drugTherapyTopic]:{label:"サブグループで絞り込み",all:"すべてのサブグループ",rules:drugTherapyGroups,other:"その他の薬物療法・治療戦略"},
 };
-const requested=new URLSearchParams(location.search).get("disease");
+const params=new URLSearchParams(location.search);
+const requested=params.get("disease");
 const disease=Object.hasOwn(diseases,requested)?requested:"mm";
 const $=id=>document.getElementById(id);
 const make=(tag,value,cls)=>{
@@ -132,6 +133,7 @@ const hasDetailedJapanese=entry=>Boolean(entry?.abstract?.length||entry?.structu
 const japaneseOnly=make("input");
 japaneseOnly.type="checkbox";
 if(disease==="mm"){
+  $("mm-key-studies").hidden=false;
   const label=make("label");
   label.append(japaneseOnly," 詳しい日本語あり");
   document.querySelector(".filters").append(label);
@@ -139,6 +141,7 @@ if(disease==="mm"){
 japaneseOnly.addEventListener("change",()=>{page=1;render();});
 let page=1;
 const pageSize=30;
+$("q").value=params.get("q")??"";
 $("heading").textContent=diseases[disease]+" 演題索引";
 document.title="ASH 2026 "+diseases[disease]+" 演題索引";
 for(const [key,label] of Object.entries(diseases)){

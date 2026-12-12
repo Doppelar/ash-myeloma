@@ -80,7 +80,7 @@ for(const disease of ["aml","fl","dlbcl"]){
 test("MM combines treatment stage, drug, and design and AML shows research categories",async()=>{
   const {runInNewContext}=await import("node:vm");
   const script=readFileSync(new URL("../public/abstract-index.js",import.meta.url),"utf8");
-  async function launch(disease,rows){
+  async function launch(disease,rows,query=""){
     const nodes=new Map();
     const element=()=>({children:[],value:"",append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},addEventListener(type,fn){this[type]=fn;}});
     const get=id=>{
@@ -89,7 +89,7 @@ test("MM combines treatment stage, drug, and design and AML shows research categ
     };
     get("match").value=get("format").value="all";
     await runInNewContext("(async()=>{"+script+"})()",{
-      URLSearchParams,location:{search:"?disease="+disease},
+      URLSearchParams,location:{search:"?disease="+disease+query},
       Option:function(text,value){Object.assign(this,{text,value});},
       document:{getElementById:get,createElement:element,querySelector:get},
       fetch:async url=>({ok:true,json:async()=>url.endsWith("-ja.json")?{}:{
@@ -117,4 +117,21 @@ test("MM combines treatment stage, drug, and design and AML shows research categ
   assert.ok(button);
   button.click();
   assert.equal(aml("records").children.length,1);
+  const linked=await launch("mm",["First study","Second study"],"&q=2");
+  assert.equal(linked("q").value,"2");
+  assert.match(linked("count").textContent,/^1 \/ 2/);
+});
+
+test("key MM studies link to unique indexed Japanese summaries",()=>{
+  const page=readFileSync(new URL("../public/mm-key-studies.html",import.meta.url),"utf8");
+  const index=JSON.parse(readFileSync(new URL("../public/indexes/mm-2026.json",import.meta.url),"utf8"));
+  const notes=JSON.parse(readFileSync(new URL("../public/indexes/mm-2026-ja.json",import.meta.url),"utf8"));
+  const indexed=new Set(index.records.map(row=>row.pid));
+  const ids=[...page.matchAll(/href="\/abstracts\.html\?disease=mm&q=(\d+)"/g)].map(match=>Number(match[1]));
+  assert.ok(ids.length>0);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const id of ids){
+    assert.ok(indexed.has(id)&&notes[id]?.summary);
+    assert.ok(page.includes("paper-details.aspx?pid="+id+'"'));
+  }
 });
