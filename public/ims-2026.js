@@ -60,6 +60,16 @@ function card(row) {
     details.append(list);
     article.append(details);
   }
+  if (row.studyDetail?.length) {
+    const details = element("details", null, "study");
+    details.append(element("summary", "研究データの詳細を読む"));
+    const list = element("dl");
+    for (const [label, description] of row.studyDetail) {
+      list.append(element("dt", label), element("dd", description));
+    }
+    details.append(list);
+    article.append(details);
+  }
   return article;
 }
 
