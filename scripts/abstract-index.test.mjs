@@ -76,3 +76,45 @@ for(const disease of ["aml","fl","dlbcl"]){
     }
   });
 }
+
+test("MM combines treatment stage, drug, and design and AML shows research categories",async()=>{
+  const {runInNewContext}=await import("node:vm");
+  const script=readFileSync(new URL("../public/abstract-index.js",import.meta.url),"utf8");
+  async function launch(disease,rows){
+    const nodes=new Map();
+    const element=()=>({children:[],value:"",append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},addEventListener(type,fn){this[type]=fn;}});
+    const get=id=>{
+      if(!nodes.has(id))nodes.set(id,element());
+      return nodes.get(id);
+    };
+    get("match").value=get("format").value="all";
+    await runInNewContext("(async()=>{"+script+"})()",{
+      URLSearchParams,location:{search:"?disease="+disease},
+      Option:function(text,value){Object.assign(this,{text,value});},
+      document:{getElementById:get,createElement:element,querySelector:get},
+      fetch:async url=>({ok:true,json:async()=>url.endsWith("-ja.json")?{}:{
+        records:rows.map((title,index)=>({title,pid:index+1,format:"poster"})),
+        queries:[],asOf:"2026-12-13",
+      }}),
+    });
+    return get;
+  }
+  const mm=await launch("mm",[
+    "Phase 3 isatuximab in transplant-ineligible newly diagnosed multiple myeloma",
+    "Phase 3 isatuximab in transplant-eligible newly diagnosed multiple myeloma",
+    "Phase 3 daratumumab in transplant-ineligible newly diagnosed multiple myeloma",
+    "Phase 2 isatuximab in transplant-ineligible newly diagnosed multiple myeloma",
+  ]);
+  for(const [index,value] of ["初発・移植非適応","サークリサ／イサツキシマブ","第3相"].entries()){
+    const [select]=mm("facets").children[index].children;
+    assert.ok(select.children.some(option=>option.value===value));
+    select.value=value;
+    select.change();
+  }
+  assert.match(mm("count").textContent,/^1 \/ 4/);
+  const aml=await launch("aml",["Venetoclax treatment in AML","Measurable residual disease in AML"]);
+  const button=aml("topics").children.find(item=>item.textContent.startsWith("微小残存病変"));
+  assert.ok(button);
+  button.click();
+  assert.equal(aml("records").children.length,1);
+});

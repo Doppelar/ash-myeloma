@@ -22,6 +22,61 @@ const myelomaTopics=[
   [/quality of life|patient.reported|disparit|access to|healthcare|health care|cost|economic|caregiver/i,"生活の質・医療アクセス"],
   [/incidence|prevalence|epidemiolog|risk factor/i,"疫学・発症リスク"],
 ];
+const amlTopics=[
+  [/acute promyelocytic|\bAPL\b|PML[-:]RARA/i,"急性前骨髄球性白血病"],
+  [/CAR[- ]?T|bispecific|antibody.drug conjugate|gemtuzumab|checkpoint/i,"免疫療法・抗体薬"],
+  [/transplant|\b(?:allo[- ]?HCT|HSCT|GVHD)\b/i,"造血幹細胞移植"],
+  [/measurable residual|minimal residual|\bMRD\b/i,"微小残存病変"],
+  [/real.world|registr(?:y|ies)|retrospective|claims database/i,"実臨床・登録データ"],
+  [/quality of life|patient.reported|disparit|access to|cost|caregiver/i,"生活の質・医療アクセス"],
+  [/infection|toxicity|adverse|safety|supportive care|transfusion/i,"安全性・支持療法"],
+  [/venetoclax|azacitidine|decitabine|cytarabine|CPX-351|gilteritinib|quizartinib|midostaurin|ivosidenib|enasidenib|menin|revumenib|ziftomenib|induction|maintenance|treatment|therapy|regimen/i,"薬物療法・治療戦略"],
+  [/incidence|prevalence|epidemiolog/i,"疫学・発症リスク"],
+  [/genom|sequencing|mutation|transcriptom|molecular|cytogenet|\b(?:NPM1|FLT3|TP53|KMT2A|IDH[12])\b/i,"ゲノム・分子解析"],
+  [/diagnos|biomarker|flow cytometr/i,"診断・バイオマーカー"],
+  [/survival|prognos|outcome|mortality/i,"生存・予後"],
+];
+const mmFacets=[
+  ["stage","病型・治療段階",[
+    [/transplant[- ‑–]?(?:ineligible|non.eligible)|\bTIE[- ]?NDMM\b/i,"初発・移植非適応"],
+    [/transplant[- ‑–]?eligible|\bTE[- ]?NDMM\b/i,"初発・移植適応"],
+    [/newly diagnosed|\bNDMM\b|front[- ]?line|first[- ]line/i,"初発・初回治療"],
+    [/smoldering|smouldering|\bSMM\b/i,"くすぶり型"],
+    [/\bMGUS\b|monoclonal gammopathy of undetermined significance/i,"MGUS"],
+    [/relaps|refractor|\bRRMM\b/i,"再発・難治"],
+    [/\bmaintenance\b/i,"維持療法"],
+  ]],
+  ["drug","薬剤・製品",[
+    [/daratumumab|\bdarzalex\b|\bdara\b/i,"ダラキューロ／ダラツムマブ"],
+    [/isatuximab|sarclisa|\bisa[- ]?VRd\b/i,"サークリサ／イサツキシマブ"],
+    [/ciltacabtagene|cilta[- ]cel|carvykti/i,"カービクティ／cilta-cel"],
+    [/idecabtagene|ide[- ]cel|abecma/i,"アベクマ／ide-cel"],
+    [/anitocabtagene|anito[- ]cel/i,"anito-cel"],
+    [/teclistamab|tecvayli/i,"テクベイリ／テクリスタマブ"],
+    [/talquetamab|talvey/i,"タービー／タルケタマブ"],
+    [/elranatamab|elrexfio/i,"エルレフィオ／エルラナタマブ"],
+    [/linvoseltamab/i,"リンボセルタマブ"],
+    [/belantamab|blenrep/i,"ブレンレップ／ベランタマブ"],
+    [/lenalidomide|revlimid/i,"レブラミド／レナリドミド"],
+    [/pomalidomide|pomalyst|imnovid/i,"ポマリドミド"],
+    [/carfilzomib|kyprolis/i,"カイプロリス／カルフィルゾミブ"],
+    [/bortezomib|velcade/i,"ベルケイド／ボルテゾミブ"],
+    [/selinexor/i,"セリネクソル"],
+    [/iberdomide/i,"イベルドミド"],
+    [/mezigdomide/i,"メジグドミド"],
+    [/cevostamab/i,"セボスタマブ"],
+  ]],
+  ["study","研究デザイン",[
+    [/randomi[sz]ed|randomisation|randomization/i,"ランダム化研究"],
+    [/phase[ -]?(?:3|iii)\b/i,"第3相"],
+    [/phase[ -]?(?:2|ii)\b/i,"第2相"],
+    [/phase[ -]?(?:1[ab]?|i[ab]?)\b/i,"第1相"],
+    [/real.world|registry|registries|retrospective/i,"実臨床・登録研究"],
+    [/meta.analysis|systematic review/i,"系統的レビュー・メタ解析"],
+    [/preclinical|in vitro|in vivo|murine|xenograft/i,"前臨床研究"],
+  ]],
+];
+const facetValues=new Map();
 const bispecificTopic="二重特異性抗体";
 const additionalMyelomaBispecifics=/etentamig|velinotamig|alnuctamab|cevostamab|NI-4101|QLS32015/i;
 const bispecificTargets=[
@@ -78,7 +133,6 @@ if(disease==="mm"){
   const label=make("label");
   label.append(japaneseOnly," 詳しい日本語あり");
   document.querySelector(".filters").append(label);
-  document.querySelector(".hint").textContent="翻訳済みの演題は、日本語の演題名、要約、公式抄録の日本語訳を表示します。翻訳準備中の演題は公式サイトで確認できます。";
 }
 japaneseOnly.addEventListener("change",()=>{page=1;render();});
 let page=1;
@@ -94,8 +148,23 @@ for(const [key,label] of Object.entries(diseases)){
 function topicFor(title){
   const categories=disease==="mm"
     ?[...topics.slice(0,2),[additionalMyelomaBispecifics,bispecificTopic],...topics.slice(2),...myelomaTopics]
-    :topics;
-  return categories.find(([pattern])=>pattern.test(title))?.[1]??(disease==="mm"?"その他の研究":"研究・臨床報告");
+    :disease==="aml"?amlTopics:topics;
+  return categories.find(([pattern])=>pattern.test(title))?.[1]??"その他の研究";
+}
+function showFacets(){
+  for(const [key,label,rules] of mmFacets){
+    const select=make("select");
+    select.append(new Option("すべて",""));
+    for(const [pattern,value] of rules){
+      const count=records.filter(row=>pattern.test(row.title)).length;
+      if(count)select.append(new Option(value+"（"+count+"件）",value));
+    }
+    select.addEventListener("change",()=>{facetValues.set(key,select.value);page=1;render();});
+    const field=make("label",label,"facet");
+    field.append(select);
+    $("facets").append(field);
+  }
+  $("facets").hidden=false;
 }
 function showSubgroups(counts){
   const config=Object.hasOwn(subgroupRules,selectedTopic)?subgroupRules[selectedTopic]:null;
@@ -144,6 +213,9 @@ function render(){
   const matches=records.filter(row=>{
     if(selectedTopic&&row.topic!==selectedTopic)return false;
     if(subgroupFilter.value&&!row.subgroups.includes(subgroupFilter.value))return false;
+    for(const [key,value] of facetValues){
+      if(value&&!row.facets[key]?.includes(value))return false;
+    }
     const japanese=japaneseAbstracts[row.pid];
     if(japaneseOnly.checked&&!hasDetailedJapanese(japanese))return false;
     const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
@@ -222,21 +294,25 @@ try{
     if(summaries.ok)japaneseAbstracts=await summaries.json();
   }catch{}
   if(disease!=="mm"&&Object.keys(japaneseAbstracts).length){
-    document.querySelector(".hint").textContent="日本語要約を追加した演題は日本語で表示します。各演題からASH公式抄録を開けます。";
+    $("translation-hint").textContent="日本語要約を追加した演題は日本語で表示します。各演題からASH公式抄録を開けます。";
   }
   records=catalog.records.map(row=>{
     const topic=topicFor(row.title);
     const config=disease==="mm"&&Object.hasOwn(subgroupRules,topic)?subgroupRules[topic]:null;
     const subgroups=config?config.rules.filter(([pattern])=>pattern.test(row.title)).map(([,label])=>label):[];
     if(config&&!subgroups.length)subgroups.push(config.other);
-    return {...row,topic,subgroups};
+    const facets=disease==="mm"?Object.fromEntries(mmFacets.map(([key,,rules])=>[
+      key,rules.filter(([pattern])=>pattern.test(row.title)).map(([,label])=>label),
+    ])):{};
+    return {...row,topic,subgroups,facets};
   });
+  if(disease==="mm"||disease==="aml")showTopics();
   if(disease==="mm"){
-    showTopics();
+    showFacets();
     const detailsCount=records.filter(row=>hasDetailedJapanese(japaneseAbstracts[row.pid])).length;
     const fullCount=records.filter(row=>japaneseAbstracts[row.pid]?.abstract?.length).length;
     const summaryCount=records.filter(row=>japaneseAbstracts[row.pid]?.summary).length;
-    document.querySelector(".hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。詳しい日本語には抄録を確認した要約や研究の詳細が含まれます。口頭・その他は全件に日本語の内容があります。";
+    $("translation-hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。病型・薬剤・研究デザインは主に演題名の記載に基づき、組み合わせて絞り込めます。";
     const full=make("option","抄録の全文訳あり");full.value="full";$("match").append(full);
   }
   $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");
