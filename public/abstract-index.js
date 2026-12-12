@@ -23,6 +23,7 @@ const myelomaTopics=[
   [/incidence|prevalence|epidemiolog|risk factor/i,"疫学・発症リスク"],
 ];
 const amlTopics=[
+  [/bleximenib|JNJ[- ]?75276617|camelot/i,"ブレキシメニブ・cAMeLot"],
   [/acute promyelocytic|\bAPL\b|PML[-:]RARA/i,"急性前骨髄球性白血病"],
   [/CAR[- ]?T|bispecific|antibody.drug conjugate|gemtuzumab|checkpoint/i,"免疫療法・抗体薬"],
   [/transplant|\b(?:allo[- ]?HCT|HSCT|GVHD)\b/i,"造血幹細胞移植"],
@@ -307,6 +308,7 @@ try{
     return {...row,topic,subgroups,facets};
   });
   if(disease==="mm"||disease==="aml")showTopics();
+  if(disease==="aml")$("bleximenib-trials").hidden=false;
   if(disease==="mm"){
     showFacets();
     const detailsCount=records.filter(row=>hasDetailedJapanese(japaneseAbstracts[row.pid])).length;
