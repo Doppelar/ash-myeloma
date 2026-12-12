@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import test from "node:test";
+import {runInNewContext} from "node:vm";
+
+const data = JSON.parse(readFileSync(new URL("../public/indexes/ims-2026.json", import.meta.url), "utf8"));
+
+test("IMS catalog has unique abstract IDs and source PDF pages", () => {
+  assert.equal(new Set(data.map(row => row.id)).size, data.length);
+  assert.ok(data.length > 600);
+  for (const row of data) {
+    assert.match(row.id, /^(?:OA|PA|LBA|NSO|NSP)-\d+$/);
+    assert.ok(row.title.trim());
+    assert.ok(Number.isInteger(row.page) && row.page >= 5 && row.page <= 397);
+    if (row.ja) {
+      for (const field of ["title", "design", "results", "limitations"]) assert.ok(row.ja[field].trim());
+    }
+  }
+});
+
+test("IMS filters combine search, abstract format and Japanese coverage", async () => {
+  const script = readFileSync(new URL("../public/ims-2026.js", import.meta.url), "utf8");
+  const nodes = new Map();
+  const element = () => ({
+    children: [], value: "", append(...items) { this.children.push(...items); },
+    replaceChildren(...items) { this.children = items; }, addEventListener(type, fn) { this[type] = fn; },
+  });
+  const get = id => {
+    if (!nodes.has(id)) nodes.set(id, element());
+    return nodes.get(id);
+  };
+  await runInNewContext("(async()=>{" + script + "})()", {
+    document: { getElementById: get, createElement: element },
+    Option: function () {},
+    fetch: async url => {
+      assert.equal(url, "/indexes/ims-2026.json");
+      return {ok: true, json: async () => data};
+    },
+  });
+  assert.match(get("count").textContent, /^660 \/ 660/);
+  assert.equal(get("records").children.length, 30);
+  get("japanese").checked = true;
+  get("japanese").change();
+  assert.match(get("count").textContent, /^7 \/ 660/);
+  get("format").value = "LBA";
+  get("format").change();
+  get("q").value = "エテンタミグ";
+  get("q").input();
+  assert.equal(get("records").children[0].id, "LBA-01");
+  assert.match(get("count").textContent, /^1 \/ 660/);
+});
