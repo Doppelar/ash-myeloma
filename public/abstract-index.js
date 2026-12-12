@@ -24,6 +24,7 @@ const myelomaTopics=[
 ];
 const amlTopics=[
   [/bleximenib|JNJ[- ]?75276617|camelot/i,"ブレキシメニブ・cAMeLot"],
+  [/menin.*resistan|resistan.*menin|next.generation menin|menin inhibitors|SETBP1.*MENIN/i,"メニン阻害薬・耐性研究"],
   [/acute promyelocytic|\bAPL\b|PML[-:]RARA/i,"急性前骨髄球性白血病"],
   [/CAR[- ]?T|bispecific|antibody.drug conjugate|gemtuzumab|checkpoint/i,"免疫療法・抗体薬"],
   [/transplant|\b(?:allo[- ]?HCT|HSCT|GVHD)\b/i,"造血幹細胞移植"],
