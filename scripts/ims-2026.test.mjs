@@ -41,7 +41,7 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
   assert.equal(get("records").children.length, 30);
   get("japanese").checked = true;
   get("japanese").change();
-  assert.match(get("count").textContent, /^7 \/ 660/);
+  assert.match(get("count").textContent, new RegExp("^" + data.filter(row => row.ja).length + " / 660"));
   get("format").value = "LBA";
   get("format").change();
   get("q").value = "エテンタミグ";
