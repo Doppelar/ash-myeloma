@@ -58,4 +58,19 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
     "https://www.nejm.org/doi/full/10.1056/NEJMoa2312054");
   assert.match(publication.children[2].textContent, /84.3%/);
 
+  get("japanese").checked = false;
+  get("format").value = "";
+  get("q").value = "";
+  get("peer-reviewed").checked = true;
+  get("peer-reviewed").change();
+  const linked = data.filter(row => row.publication).map(row => row.id);
+  assert.deepEqual(Array.from(get("records").children, row => row.id), linked);
+  get("format").value = "LBA";
+  get("format").change();
+  assert.deepEqual(Array.from(get("records").children, row => row.id),
+    linked.filter(id => id.startsWith("LBA-")));
+  get("q").value = "LBA-22";
+  get("q").input();
+  assert.match(get("count").textContent, /^0 \/ 660/);
+
 });

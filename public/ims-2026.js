@@ -97,10 +97,12 @@ function render() {
   const drug = get("drug").value;
   const stage = get("stage").value;
   const japanese = get("japanese").checked;
+  const peerReviewed = get("peer-reviewed").checked;
   const matches = rows.filter(row => (!format || row.format === format)
     && (!drug || row.drugs.includes(drug))
     && (!stage || row.stages.includes(stage))
     && (!japanese || row.ja)
+    && (!peerReviewed || row.publication)
     && tokens.every(token => row.search.includes(token)));
   const pages = Math.max(1, Math.ceil(matches.length / pageSize));
   page = Math.min(page, pages);
@@ -131,7 +133,7 @@ try {
   ]) {
     for (const [value, label] of options) get(id).append(new Option(label, value));
   }
-  for (const id of ["q", "format", "drug", "stage", "japanese"]) {
+  for (const id of ["q", "format", "drug", "stage", "japanese", "peer-reviewed"]) {
     get(id).addEventListener(id === "q" ? "input" : "change", () => { page = 1; render(); });
   }
   for (const [id, step] of [["prev", -1], ["next", 1]]) {
