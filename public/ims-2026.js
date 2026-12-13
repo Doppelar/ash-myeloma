@@ -78,7 +78,12 @@ function card(row) {
     article.append(paragraph);
   }
   if (row.publication) {
-    const {name, citation, url, summary, relation, sections} = row.publication;
+    const {name, citation, url, summary, relation, sections, result} = row.publication;
+    if (result) {
+      const outcome = element("p", null, "study");
+      outcome.append(element("strong", "査読論文の主な結果"), document.createTextNode("　" + result));
+      article.append(outcome);
+    }
     const details = element("details", null, "study");
     details.append(element("summary", `関連論文を読む（${name}）`));
     const link = element("a", citation);

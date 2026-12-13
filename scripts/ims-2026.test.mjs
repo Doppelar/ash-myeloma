@@ -30,7 +30,7 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
     return nodes.get(id);
   };
   await runInNewContext("(async()=>{" + script + "})()", {
-    document: { getElementById: get, createElement: element },
+    document: { getElementById: get, createElement: element, createTextNode: text => ({textContent: text}) },
     Option: function () {},
     fetch: async url => {
       assert.equal(url, "/indexes/ims-2026.json");
@@ -52,6 +52,8 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
   get("q").input();
   const [perseus] = get("records").children;
   assert.equal(perseus.id, "LBA-07");
+  const outcome = perseus.children.at(-2);
+  assert.match(outcome.children[1].textContent, /84\.3%/);
   const publication = perseus.children.at(-1);
   assert.match(publication.children[0].textContent, /PERSEUS/);
   assert.equal(publication.children[1].children[0].href,
