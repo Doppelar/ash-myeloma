@@ -158,6 +158,10 @@ try {
       get("count").scrollIntoView({block: "start"});
     });
   }
+  const selectedAbstract = new URL(document.URL).searchParams.get("abstract");
+  if (selectedAbstract && rows.some(row => row.id === selectedAbstract)) {
+    get("q").value = selectedAbstract;
+  }
   render();
 } catch {
   get("count").textContent = "IMS演題を読み込めませんでした。";

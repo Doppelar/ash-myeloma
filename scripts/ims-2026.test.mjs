@@ -30,13 +30,18 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
     return nodes.get(id);
   };
   await runInNewContext("(async()=>{" + script + "})()", {
-    document: { getElementById: get, createElement: element, createTextNode: text => ({textContent: text}) },
+    URL,
+    document: { URL: "https://example.test/ims-2026.html?abstract=OA-37", getElementById: get, createElement: element, createTextNode: text => ({textContent: text}) },
     Option: function () {},
     fetch: async url => {
       assert.equal(url, "/indexes/ims-2026.json");
       return {ok: true, json: async () => data};
     },
   });
+  assert.equal(get("records").children[0].id, "OA-37");
+  assert.equal(get("records").children.length, 1);
+  get("q").value = "";
+  get("q").input();
   assert.match(get("count").textContent, /^660 \/ 660/);
   assert.equal(get("records").children.length, 30);
   get("japanese").checked = true;
