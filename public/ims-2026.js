@@ -70,6 +70,24 @@ function card(row) {
     details.append(list);
     article.append(details);
   }
+  if (row.source) {
+    const source = element("a", row.source.label);
+    source.href = row.source.url;
+    const paragraph = element("p", null, "study");
+    paragraph.append(source);
+    article.append(paragraph);
+  }
+  if (row.publication) {
+    const {name, citation, url, summary, relation} = row.publication;
+    const details = element("details", null, "study");
+    details.append(element("summary", `関連論文を読む（${name}）`));
+    const link = element("a", citation);
+    link.href = url;
+    const reference = element("p");
+    reference.append(link);
+    details.append(reference, element("p", summary), element("p", relation, "meta"));
+    article.append(details);
+  }
   return article;
 }
 
@@ -103,7 +121,7 @@ try {
     const stageLabels = stages.filter(([, pattern]) => pattern.test(row.title)).map(([label]) => label);
     return {
       ...row, format: row.id.split("-")[0], drugs: drugLabels, stages: stageLabels,
-      search: normalize([row.id, row.title, ...drugLabels, ...stageLabels, ...Object.values(row.ja ?? {})].join(" ")),
+      search: normalize([row.id, row.title, ...drugLabels, ...stageLabels, row.publication?.name ?? "", ...Object.values(row.ja ?? {})].join(" ")),
     };
   }).sort((a, b) => Number(Boolean(b.ja)) - Number(Boolean(a.ja)));
   for (const [id, options] of [
