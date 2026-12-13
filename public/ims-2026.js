@@ -113,7 +113,7 @@ function render() {
   const stage = get("stage").value;
   const japanese = get("japanese").checked;
   const peerReviewed = get("peer-reviewed").checked;
-  const matches = rows.filter(row => (!format || row.format === format)
+  const matches = rows.filter(row => (!format || row.format === format || (format === "NS" && row.format.startsWith("NS")))
     && (!drug || row.drugs.includes(drug))
     && (!stage || row.stages.includes(stage))
     && (!japanese || row.ja)
@@ -142,7 +142,7 @@ try {
     };
   }).sort((a, b) => Number(Boolean(b.ja)) - Number(Boolean(a.ja)));
   for (const [id, options] of [
-    ["format", Object.entries(formats)],
+    ["format", [["NS", "看護・支持療法（すべて）"], ...Object.entries(formats)]],
     ["drug", drugs.map(([label]) => [label, label])],
     ["stage", stages.map(([label]) => [label, label])],
   ]) {

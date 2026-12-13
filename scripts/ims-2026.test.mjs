@@ -81,4 +81,12 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
   get("q").input();
   assert.match(get("count").textContent, /^0 \/ 660/);
 
+  get("peer-reviewed").checked = false;
+  get("japanese").checked = true;
+  get("q").value = "";
+  get("format").value = "NS";
+  get("format").change();
+  assert.deepEqual(Array.from(get("records").children, row => row.id),
+    data.filter(row => row.ja && /^NS[OP]-/.test(row.id)).slice(0, 30).map(row => row.id));
+
 });
