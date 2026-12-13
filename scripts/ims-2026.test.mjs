@@ -56,7 +56,8 @@ test("IMS filters combine search, abstract format and Japanese coverage", async 
   assert.match(publication.children[0].textContent, /PERSEUS/);
   assert.equal(publication.children[1].children[0].href,
     "https://www.nejm.org/doi/full/10.1056/NEJMoa2312054");
-  assert.match(publication.children[2].textContent, /84.3%/);
+  assert.ok(publication.children[2].children.some(node => /84\.3%/.test(node.textContent)));
+  assert.ok(publication.children[2].children.some(node => /62\.1%/.test(node.textContent)));
 
   get("japanese").checked = false;
   get("format").value = "";

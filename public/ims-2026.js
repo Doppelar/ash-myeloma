@@ -78,14 +78,24 @@ function card(row) {
     article.append(paragraph);
   }
   if (row.publication) {
-    const {name, citation, url, summary, relation} = row.publication;
+    const {name, citation, url, summary, relation, sections} = row.publication;
     const details = element("details", null, "study");
     details.append(element("summary", `関連論文を読む（${name}）`));
     const link = element("a", citation);
     link.href = url;
     const reference = element("p");
     reference.append(link);
-    details.append(reference, element("p", summary), element("p", relation, "meta"));
+    details.append(reference);
+    if (sections?.length) {
+      const list = element("dl");
+      for (const [label, description] of sections) {
+        list.append(element("dt", label), element("dd", description));
+      }
+      details.append(list);
+    } else {
+      details.append(element("p", summary));
+    }
+    details.append(element("p", relation, "meta"));
     article.append(details);
   }
   return article;
