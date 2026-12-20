@@ -68,7 +68,7 @@ const mmFacets=[
     [/mezigdomide/i,"メジグドミド"],
     [/cevostamab/i,"セボスタマブ"],
   ]],
-  ["study","研究デザイン",[
+  ["study","演題名の試験相・手法",[
     [/randomi[sz]ed|randomisation|randomization/i,"ランダム化研究"],
     [/phase[ -]?(?:3|iii)\b/i,"第3相"],
     [/phase[ -]?(?:2|ii)\b/i,"第2相"],
@@ -78,6 +78,27 @@ const mmFacets=[
     [/preclinical|in vitro|in vivo|murine|xenograft/i,"前臨床研究"],
   ]],
 ];
+const studyTypes={
+  phase3:"第3相無作為化試験",
+  rct:"無作為化試験（第3相以外）",
+  "rct-sub":"無作為化試験の追加解析",
+  single:"単群・非無作為化の臨床試験",
+  observational:"観察研究（後ろ向き・登録・調査）",
+  translational:"患者検体の解析（トランスレーショナル研究）",
+  preclinical:"前臨床・基礎研究",
+  method:"検査法・予測モデル・AI",
+  meta:"メタ解析・間接比較",
+  design:"試験計画（結果なし）",
+  talk:"講演・抄録本文なし",
+  other:"その他（経済評価・医療体制など）",
+};
+const relationKinds={
+  "same-cohort":"同じ患者集団",
+  "different-conclusion":"同じデータで結論が異なる",
+  "same-trial":"同じ試験",
+  "same-program":"同じ研究・データ基盤",
+  "same-question":"同じ問いを別の試験で",
+};
 const facetValues=new Map();
 const bispecificTopic="二重特異性抗体";
 const additionalMyelomaBispecifics=/etentamig|velinotamig|alnuctamab|cevostamab|NI-4101|QLS32015/i;
@@ -223,9 +244,11 @@ function render(){
     }
     const japanese=japaneseAbstracts[row.pid];
     if(japaneseOnly.checked&&!hasDetailedJapanese(japanese))return false;
+    const design=$("design").value;
+    if(design&&(japanese?.studyType??"none")!==design)return false;
     const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
     const scope=$("match").value;
-    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="full"&&Boolean(japanese?.abstract?.length))||(scope==="title"&&row.titleMatch);
+    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="full"&&Boolean(japanese?.abstract?.length))||(scope==="title"&&row.titleMatch)||(scope==="related"&&Boolean(japanese?.related));
     return scopeMatches&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
@@ -241,7 +264,13 @@ function render(){
     link.href="https://onlineprogram.hematology.org/paper-details.aspx?pid="+row.pid;
     title.append(link);
     const meta=[formats[row.format],row.day?"12月"+row.day+"日（現地）":null,row.titleMatch?"演題名で一致":"公式検索で一致",row.added?"今回追加":null].filter(Boolean).join(" · ");
-    card.append(make("div",[row.topic,...row.subgroups].join(" · "),"topic"),title,make("div",meta,"meta"));
+    card.append(make("div",[row.topic,...row.subgroups].join(" · "),"topic"));
+    if(Object.hasOwn(studyTypes,japanese?.studyType??"")){
+      const chip=make("span",studyTypes[japanese.studyType],"design design-"+japanese.studyType);
+      chip.title="研究デザイン（抄録に基づく分類）";
+      card.append(chip);
+    }
+    card.append(title,make("div",meta,"meta"));
     if(japanese){
       const source=make("a","ASH公式抄録");
       source.href=link.href;
@@ -276,6 +305,20 @@ function render(){
         detail.append(fields);
       }
       if(japanese.details)card.append(detail);
+      if(japanese.related?.pids?.length){
+        const related=make("div",null,"related");
+        related.append(make("p","関連演題："+(relationKinds[japanese.related.kind]??"関連"),"related-kind"),make("p",japanese.related.note,"meta"));
+        const list=make("ul");
+        for(const pid of japanese.related.pids){
+          const item=make("li");
+          const target=make("a",japaneseAbstracts[pid]?.title??records.find(other=>String(other.pid)===String(pid))?.title??"演題 "+pid);
+          target.href="/abstracts.html?disease="+disease+"&q="+pid;
+          item.append(target);
+          list.append(item);
+        }
+        related.append(list);
+        card.append(related);
+      }
     }
     $("records").append(card);
   }
@@ -284,7 +327,29 @@ function render(){
   $("prev").disabled=page===1;
   $("next").disabled=page===pages;
 }
-for(const id of ["q","match","format"]){
+function showDesigns(){
+  const counts=new Map();
+  for(const row of records){
+    const key=japaneseAbstracts[row.pid]?.studyType;
+    if(Object.hasOwn(studyTypes,key??""))counts.set(key,(counts.get(key)??0)+1);
+  }
+  const select=$("design");
+  for(const [key,label] of Object.entries(studyTypes)){
+    if(!counts.get(key))continue;
+    const option=make("option",label+"（"+counts.get(key)+"件）");
+    option.value=key;
+    select.append(option);
+  }
+  const rest=records.length-[...counts.values()].reduce((a,b)=>a+b,0);
+  if(rest){
+    const option=make("option","未分類・日本語要約なし（"+rest+"件）");
+    option.value="none";
+    select.append(option);
+  }
+  const requestedDesign=params.get("design");
+  if(requestedDesign&&(Object.hasOwn(studyTypes,requestedDesign)||requestedDesign==="none"))select.value=requestedDesign;
+}
+for(const id of ["q","match","format","design"]){
   $(id).addEventListener(id==="q"?"input":"change",()=>{page=1;render();});
 }
 for(const [id,delta] of [["prev",-1],["next",1]])$(id).addEventListener("click",()=>{
@@ -311,6 +376,7 @@ try{
     ])):{};
     return {...row,topic,subgroups,facets};
   });
+  showDesigns();
   if(disease==="mm"||disease==="aml")showTopics();
   if(disease==="aml")$("bleximenib-trials").hidden=false;
   if(disease==="mm"){
@@ -318,7 +384,7 @@ try{
     const detailsCount=records.filter(row=>hasDetailedJapanese(japaneseAbstracts[row.pid])).length;
     const fullCount=records.filter(row=>japaneseAbstracts[row.pid]?.abstract?.length).length;
     const summaryCount=records.filter(row=>japaneseAbstracts[row.pid]?.summary).length;
-    $("translation-hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。病型・薬剤・研究デザインは主に演題名の記載に基づき、組み合わせて絞り込めます。";
+    $("translation-hint").textContent="日本語要約 "+summaryCount+"件 · 詳しい日本語 "+detailsCount+"件（うち全文訳 "+fullCount+"件）。病型・薬剤・試験相は演題名の記載に基づき、組み合わせて絞り込めます。上の「研究デザイン」は日本語要約を付けた演題について抄録の内容から分類したものです。";
     const full=make("option","抄録の全文訳あり");full.value="full";$("match").append(full);
   }
   $("scope").textContent="ASH公式検索の収録件数 "+records.length+"件（今回追加 "+records.filter(row=>row.added).length+"件、"+catalog.asOf+"取得）。検索語 "+catalog.queries.join(" / ");

@@ -135,3 +135,69 @@ test("key MM studies link to unique indexed Japanese summaries",()=>{
     assert.ok(page.includes("paper-details.aspx?pid="+id+'"'));
   }
 });
+
+test("study design labels are valid and related abstracts link both ways",()=>{
+  const script=readFileSync(new URL("../public/abstract-index.js",import.meta.url),"utf8");
+  const keys=[...script.split("const studyTypes={")[1].split("};")[0].matchAll(/^\s*"?([a-z0-9-]+)"?:/gm)].map(match=>match[1]);
+  const kinds=[...script.split("const relationKinds={")[1].split("};")[0].matchAll(/^\s*"([a-z-]+)":/gm)].map(match=>match[1]);
+  assert.ok(keys.includes("phase3")&&keys.includes("preclinical"));
+  for(const disease of ["mm","aml","fl","dlbcl"]){
+    const index=JSON.parse(readFileSync(new URL("../public/indexes/"+disease+"-2026.json",import.meta.url),"utf8"));
+    const notes=JSON.parse(readFileSync(new URL("../public/indexes/"+disease+"-2026-ja.json",import.meta.url),"utf8"));
+    const ids=new Set(index.records.map(row=>String(row.pid)));
+    for(const [id,note] of Object.entries(notes)){
+      assert.ok(keys.includes(note.studyType),disease+" "+id+" "+note.studyType);
+      if(!note.related)continue;
+      assert.ok(kinds.includes(note.related.kind));
+      assert.ok(note.related.note.trim());
+      assert.ok(note.related.pids.length);
+      for(const other of note.related.pids){
+        assert.notEqual(other,id);
+        assert.ok(ids.has(other)&&notes[other],disease+" "+other);
+        assert.ok(notes[other].related?.pids.includes(id),disease+" "+other+" -> "+id);
+        assert.equal(notes[other].related.kind,note.related.kind);
+      }
+    }
+  }
+});
+
+test("design filter narrows records and cards show the label and related links",async()=>{
+  const {runInNewContext}=await import("node:vm");
+  const script=readFileSync(new URL("../public/abstract-index.js",import.meta.url),"utf8");
+  const nodes=new Map();
+  const element=()=>({children:[],value:"",append(...items){this.children.push(...items);},replaceChildren(){this.children=[];},setAttribute(){},addEventListener(type,fn){this[type]=fn;}});
+  const get=id=>{
+    if(!nodes.has(id))nodes.set(id,element());
+    return nodes.get(id);
+  };
+  get("match").value=get("format").value="all";
+  const notes={
+    "1":{title:"甲",summary:"a",studyType:"phase3",related:{kind:"same-trial",note:"同じ試験",pids:["2"]}},
+    "2":{title:"乙",summary:"b",studyType:"rct-sub",related:{kind:"same-trial",note:"同じ試験",pids:["1"]}},
+  };
+  await runInNewContext("(async()=>{"+script+"})()",{
+    URLSearchParams,location:{search:"?disease=aml"},
+    Option:function(text,value){Object.assign(this,{text,value});},
+    document:{getElementById:get,createElement:element,querySelector:get},
+    fetch:async url=>({ok:true,json:async()=>url.endsWith("-ja.json")?notes:{
+      records:[1,2,3].map(pid=>({title:"Study "+pid,pid,format:"poster"})),queries:[],asOf:"2026-12-20",
+    }}),
+  });
+  assert.deepEqual(get("design").children.map(option=>option.value),["phase3","rct-sub","none"]);
+  get("design").value="phase3";
+  get("design").change();
+  assert.match(get("count").textContent,/^1 \/ 3/);
+  const [card]=get("records").children;
+  assert.ok(card.children.some(child=>child.className==="design design-phase3"&&child.textContent==="第3相無作為化試験"));
+  const related=card.children.find(child=>child.className==="related");
+  const link=related.children.at(-1).children[0].children[0];
+  assert.equal(link.href,"/abstracts.html?disease=aml&q=2");
+  assert.equal(link.textContent,"乙");
+  get("design").value="none";
+  get("design").change();
+  assert.match(get("count").textContent,/^1 \/ 3/);
+  get("design").value="";
+  get("match").value="related";
+  get("match").change();
+  assert.match(get("count").textContent,/^2 \/ 3/);
+});
