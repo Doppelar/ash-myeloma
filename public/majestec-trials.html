@@ -6,7 +6,7 @@
 <title>MajesTEC試験一覧（テクリスタマブ）</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf5f3;color:#16343d;font:1rem/1.65 system-ui,sans-serif}header{background:#103a43;color:white}header a{color:#b9f0e4}main,.wrap{max-width:1040px;margin:auto;padding:20px}h1{font-size:clamp(1.55rem,5vw,2.4rem);line-height:1.25}h2{margin-bottom:.35rem}h3{margin-top:0}a{color:#096458}a:focus-visible{outline:3px solid #bc7607;outline-offset:3px}article{background:white;border:1px solid #c4d9d5;border-radius:12px;padding:16px;margin:12px 0}.meta{color:#42636b;font-size:.9rem}dt{font-weight:700;margin-top:.45rem}dd{margin-inline-start:0}section{margin-bottom:28px}.links{display:flex;flex-wrap:wrap;gap:8px 16px}
-.table{overflow-x:auto;background:white;border:1px solid #c4d9d5;border-radius:12px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}th,td{padding:8px 10px;border-bottom:1px solid #dbe8e5;text-align:left;vertical-align:top}th{background:#f3f8f7}td:first-child,td:nth-child(5){white-space:nowrap}
+.table{overflow-x:auto;background:white;border:1px solid #c4d9d5;border-radius:12px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}th,td{padding:8px 10px;border-bottom:1px solid #dbe8e5;text-align:left;vertical-align:top}th{background:#f3f8f7}td:first-child,td:nth-child(5){white-space:nowrap}.appr td,.appr td:first-child,.appr td:nth-child(5){white-space:normal}.appr th:nth-child(n+3),.appr td:nth-child(n+3){min-width:11em}
 .st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.82rem;font-weight:700;white-space:nowrap}.rec{background:#d9f3e6;color:#0b5a37}.act{background:#e6eef7;color:#1c4670}
 .sum{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.sum div{background:white;border:1px solid #c4d9d5;border-radius:10px;padding:10px 14px}.sum b{display:block;font-size:1.5rem}
 </style>
@@ -15,17 +15,27 @@
 <header><div class="wrap">
 <a href="/">トップへ</a> ・ <a href="/mm-key-studies.html">製品別主要演題</a>
 <h1>MajesTEC試験一覧（テクリスタマブ）</h1>
-<p>ClinicalTrials.govに「MajesTEC」の名称で登録された試験の対象・比較・主要評価項目・進捗状況をまとめています。</p>
+<p>ClinicalTrials.govに「MajesTEC」の名称で登録された試験の対象・比較・主要評価項目・進捗状況と、米国・EU・日本の承認状況をまとめています。</p>
 </div></header>
 <main>
+<nav class="links" aria-label="試験一覧"><a href="/majestec-trials.html">テクベイリ（MajesTEC）</a><a href="/talvey-trials.html">タービー（MonumenTAL）</a><a href="/tectal-trials.html">テクベイリ＋タービー併用</a></nav>
 <div class="sum">
 <div><b>8試験</b>MajesTEC-1～5、7、9、10</div>
 <div><b>9登録</b>MajesTEC-1は第1相・第2相の2件</div>
 <div><b>募集中 1</b>MajesTEC-7</div>
 <div><b>募集終了・継続中 8</b>その他すべて</div>
+<div><b>承認につながった試験</b>MajesTEC-3、MajesTEC-9（米・EU・日本）</div>
 </div>
 <p class="meta">登録情報は2026年12月22日にClinicalTrials.govで確認した内容です。MajesTEC-6とMajesTEC-8は、この名称での登録が見つかりませんでした。日付で（予定）とあるものは登録上の予定日です。国内の効能・効果、用法・用量はPMDA資料で確認してください。</p>
 
+<section aria-labelledby="appr-title"><h2 id="appr-title">承認状況（国・地域別）</h2>
+<div class="table"><table class="appr"><thead><tr><th>内容</th><th>根拠試験</th><th>米国</th><th>EU</th><th>日本</th></tr></thead><tbody>
+<tr><td>単剤（前治療4ライン以上〔EUは3ライン以上〕）の初回承認</td><td>—</td><td>2022年 迅速承認 → 2026年3月5日 通常承認へ切り替え</td><td>2022年8月23日 条件付き承認 → 2026年8月20日の変更で条件付きの記載を削除</td><td>2024年12月27日（標準的な治療が困難な場合に限る）</td></tr>
+<tr><td>ダラツムマブとの併用（Tec-Dara）</td><td><a href="#mt3">MajesTEC-3</a></td><td>2026年3月5日（PIと免疫調節薬を含む前治療1ライン以上）</td><td>2026年8月20日（前治療1ライン以上。CHMP意見2026年6月25日）</td><td>2026年9月16日（ダラツムマブ配合皮下注との併用。効能・効果から「標準的な治療が困難な場合に限る」を削除）</td></tr>
+<tr><td>単剤の早期ラインへの拡大</td><td><a href="#mt9">MajesTEC-9</a></td><td>2026年12月10日（免疫調節薬と抗CD38抗体を含む前治療1ライン、またはPI・免疫調節薬・抗CD38抗体を含む2ライン以上）</td><td>2026年10月22日（前治療1ライン以上。CHMP意見2026年9月17日）</td><td>2026年12月18日（単独投与の用法・用量の変更）</td></tr>
+<tr><td>タルケタマブとの併用</td><td>RedirecTT-1</td><td>確認できず</td><td>確認できず</td><td>2026年6月19日（用法・用量の追加）</td></tr>
+</tbody></table></div>
+<p class="meta">2026年12月22日に各規制当局の公開資料で確認。日付は米国が承認日、EUが欧州委員会の決定日、日本が承認日。「確認できず」は、確認した公開資料に承認の記載がなかったもの。出典：<a href="https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-combination-daratumumab-hyaluronidase-fihj-relapsed-or-refractory-multiple">FDA（MajesTEC-3）</a>、<a href="https://www.fda.gov/drugs/cancer-approvals/fda-approves-teclistamab-relapsed-or-refractory-multiple-myeloma">FDA（MajesTEC-9）</a>、<a href="https://www.ema.europa.eu/en/medicines/human/EPAR/tecvayli">EMA</a>（承認後の手続き記録）、<a href="https://www.pmda.go.jp/PmdaSearch/rdDetail/iyaku/4291475A1023_1">PMDA</a>（審査報告書）</p></section>
 <section aria-labelledby="list-title">
 <h2 id="list-title">一覧</h2>
 <div class="table"><table>
@@ -73,6 +83,7 @@
 <dt>比較</dt><dd>テクリスタマブ＋ダラツムマブ皮下注（Tec-Dara）と、ダラツムマブ＋ポマリドミド＋デキサメタゾン（DPd）またはダラツムマブ＋ボルテゾミブ＋デキサメタゾン（DVd）の無作為化第3相。</dd>
 <dt>主要評価</dt><dd>独立評価委員会判定の無増悪生存期間。</dd>
 <dt>進捗状況</dt><dd>募集終了・試験継続中。開始2021年10月、587人（実績）。主要評価の完了2025年8月、試験終了は2028年9月（予定）。ClinicalTrials.govに結果の掲載あり。</dd>
+<dt>承認</dt><dd>テクリスタマブ＋ダラツムマブとして、米国2026年3月5日、EU 2026年8月20日、日本2026年9月16日に承認。<a href="#appr-title">承認状況</a></dd>
 <dt>ASH 2026の関連演題</dt><dd><a href="/abstracts.html?disease=mm&q=685883">薬力学的解析（685883）</a>、<a href="/abstracts.html?disease=mm&q=684227">MajesTEC-3／9の免疫グロブリン補充と感染の解析（684227）</a></dd>
 </dl>
 <div class="links"><a href="https://clinicaltrials.gov/study/NCT05083169">ClinicalTrials.gov（NCT05083169）</a></div>
@@ -116,6 +127,7 @@
 <dt>比較</dt><dd>パート1：テクリスタマブ単剤と、医師選択のPVdまたはKdの無作為化第3相。パート2：テクリスタマブの別の投与方法の安全性と有効性を検討。</dd>
 <dt>主要評価</dt><dd>パート1は無増悪生存期間、パート2はCRSの発現と重症度。</dd>
 <dt>進捗状況</dt><dd>募集終了・試験継続中。開始2023年3月、614人（実績）。主要評価の完了2025年10月、試験終了は2031年8月（予定）。</dd>
+<dt>承認</dt><dd>テクリスタマブ単剤の前治療1ライン以上への拡大として、EU 2026年10月22日、米国2026年12月10日、日本2026年12月18日に承認。<a href="#appr-title">承認状況</a></dd>
 <dt>ASH 2026の関連演題</dt><dd><a href="/abstracts.html?disease=mm&q=684227">MajesTEC-3／9の免疫グロブリン補充と感染の解析（684227）</a></dd>
 </dl>
 <div class="links"><a href="https://clinicaltrials.gov/study/NCT05572515">ClinicalTrials.gov（NCT05572515）</a></div>
