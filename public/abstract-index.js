@@ -248,7 +248,7 @@ function render(){
     if(design&&(japanese?.studyType??"none")!==design)return false;
     const searchable=[row.title,row.pid,row.topic,...row.subgroups,japanese?.title,japanese?.summary].join(" ").normalize("NFKC").toLowerCase();
     const scope=$("match").value;
-    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="full"&&Boolean(japanese?.abstract?.length))||(scope==="title"&&row.titleMatch)||(scope==="related"&&Boolean(japanese?.related));
+    const scopeMatches=scope==="all"||(scope==="new"&&row.added===true)||(scope==="japanese"&&Boolean(japanese?.summary))||(scope==="full"&&Boolean(japanese?.abstract?.length))||(scope==="title"&&row.titleMatch)||(scope==="related"&&Boolean(japanese?.related))||(scope==="publication"&&Boolean(japanese?.publication));
     return scopeMatches&&($("format").value==="all"||row.format===$("format").value)&&tokens.every(token=>searchable.includes(token));
   });
   const pages=Math.max(1,Math.ceil(matches.length/pageSize));
@@ -318,6 +318,20 @@ function render(){
         }
         related.append(list);
         card.append(related);
+      }
+      if(japanese.publication?.url){
+        const {name,citation,url,result,relation}=japanese.publication;
+        const paper=make("details",null,"publication");
+        paper.append(make("summary","関連論文を読む（"+name+"）"));
+        if(result)paper.append(make("p","論文の主な結果："+result));
+        const reference=make("p");
+        const link=make("a",citation);
+        link.href=url;
+        link.rel="noopener";
+        link.target="_blank";
+        reference.append(link);
+        paper.append(reference,make("p",relation,"meta"));
+        card.append(paper);
       }
     }
     $("records").append(card);
